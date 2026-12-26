@@ -1,0 +1,1 @@
+export { MemoWalls } from './MemoWalls';

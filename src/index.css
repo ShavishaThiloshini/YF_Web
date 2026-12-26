@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@theme {
+  /* Approved Brand Palette (01_PRD.md & 04_UI_UX_DESIGN_BRIEF.md) */
+  --color-royal-blue: #142477;
+  --color-royal-blue-bright: #243ba8;
+  --color-white: #ffffff;
+  --color-icy-blue: #eef3ff;
+  --color-soft-blue: #dce6ff;
+  --color-silver-blue: #b8c7e8;
+
+  /* Friendly Rounded Typography */
+  --font-display: "Fredoka", "Nunito", ui-rounded, system-ui, -apple-system, sans-serif;
+  --font-sans: "Nunito", ui-rounded, system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-icy-blue);
+    color: var(--color-royal-blue);
+    scroll-behavior: smooth;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-royal-blue-bright);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
