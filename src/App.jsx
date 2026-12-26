@@ -1,7 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
-import { MusicPlayer } from './components/MusicPlayer';
 import { ScrollToTop } from './components/ScrollToTop';
 import { Home } from './pages/Home';
 import { MemoWalls } from './pages/MemoWalls';
@@ -22,7 +21,6 @@ export default function App() {
           </Routes>
         </main>
         <Footer />
-        <MusicPlayer />
       </div>
     </BrowserRouter>
   );

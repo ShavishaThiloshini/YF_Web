@@ -1,73 +1,99 @@
 /**
- * Exactly ten open-ended written-answer quiz questions
- * (maps to logical `QuizQuestion` table in 05_DATABASE_SCHEMA.md).
+ * Q&A Quiz configuration — EXACTLY 10 written-answer questions.
+ * Each question is worth 1 mark (maximum score: 10).
  *
- * Rules (01_PRD.md & 02_TRD.md):
- * - No MCQ options.
- * - No automatic correctness grading.
- * - Individual quiz; no leaderboard or team competition.
+ * Fields:
+ * - question_id: stable unique identifier (used to key participant answers)
+ * - question_order: 1..10 display order
+ * - question_text: prompt displayed to the participant
+ * - correctAnswer: primary predefined answer (never shown before submission)
+ * - acceptedAlternatives: additional accepted spellings/phrasings (case-insensitive)
+ * - is_active: true
  *
- * IMPORTANT: Replace placeholder questions with the approved final ten questions in Phase 6.
+ * NOTE: Replace these sample fellowship/general Bible quiz questions with your
+ * final approved 10 questions, correct answers, and accepted alternatives.
  */
+export const MAX_QUIZ_SCORE = 10;
+
 export const quizQuestions = [
   {
     question_id: 'q-01',
     question_order: 1,
-    question_text: 'What was your single favourite fellowship memory from this year?',
+    question_text: 'In which city is St. Andrew’s Church located?',
+    correctAnswer: 'Batticaloa',
+    acceptedAlternatives: ['Batti'],
     is_active: true,
   },
   {
     question_id: 'q-02',
     question_order: 2,
-    question_text: 'Which song or chorus reminded you most of our Youth Fellowship in 2026?',
+    question_text: 'What is the very first book of the Bible?',
+    correctAnswer: 'Genesis',
+    acceptedAlternatives: ['Book of Genesis'],
     is_active: true,
   },
   {
     question_id: 'q-03',
     question_order: 3,
-    question_text: 'Describe one funny moment from a fellowship meeting or outing this year.',
+    question_text: 'How many disciples (apostles) did Jesus originally choose?',
+    correctAnswer: '12',
+    acceptedAlternatives: ['twelve', '12 disciples', 'twelve disciples'],
     is_active: true,
   },
   {
     question_id: 'q-04',
     question_order: 4,
-    question_text: 'Who in the fellowship encouraged you the most this year, and why?',
+    question_text: 'Which apostle is known as the patron saint of St. Andrew’s Church?',
+    correctAnswer: 'Andrew',
+    acceptedAlternatives: ['Saint Andrew', 'St Andrew', 'St. Andrew', 'Apostle Andrew'],
     is_active: true,
   },
   {
     question_id: 'q-05',
     question_order: 5,
-    question_text: 'What is one new lesson or insight you learned this year?',
+    question_text: 'In which town was Jesus born?',
+    correctAnswer: 'Bethlehem',
+    acceptedAlternatives: ['Bethlehem of Judea'],
     is_active: true,
   },
   {
     question_id: 'q-06',
     question_order: 6,
-    question_text: 'If you could relive one day from this year with the group, which day would it be?',
+    question_text: 'How many days and nights did it rain during Noah’s flood?',
+    correctAnswer: '40',
+    acceptedAlternatives: ['forty', '40 days', 'forty days'],
     is_active: true,
   },
   {
     question_id: 'q-07',
     question_order: 7,
-    question_text: 'What is one thing you are deeply grateful for as this year ends?',
+    question_text: 'Who built the ark as commanded by God?',
+    correctAnswer: 'Noah',
+    acceptedAlternatives: [],
     is_active: true,
   },
   {
     question_id: 'q-08',
     question_order: 8,
-    question_text: 'What activity or event would you love our Youth Fellowship to try next year?',
+    question_text: 'What is the final book of the Bible?',
+    correctAnswer: 'Revelation',
+    acceptedAlternatives: ['Revelations', 'Book of Revelation'],
     is_active: true,
   },
   {
     question_id: 'q-09',
     question_order: 9,
-    question_text: 'Write one word or short phrase that sums up your 2026, and tell us why.',
+    question_text: 'Which month marks the celebration of Christmas?',
+    correctAnswer: 'December',
+    acceptedAlternatives: ['Dec'],
     is_active: true,
   },
   {
     question_id: 'q-10',
     question_order: 10,
-    question_text: 'What is your hope or New Year wish for our fellowship in the coming year?',
+    question_text: 'What is the very first month of the New Year?',
+    correctAnswer: 'January',
+    acceptedAlternatives: ['Jan'],
     is_active: true,
   },
 ];

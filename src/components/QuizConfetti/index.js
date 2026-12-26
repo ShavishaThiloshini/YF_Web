@@ -1,0 +1,1 @@
+export { QuizConfetti } from './QuizConfetti';

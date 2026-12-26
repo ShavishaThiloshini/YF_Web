@@ -3,7 +3,6 @@ import { AlertCircle, CheckCircle2, Pin, Plus, Sparkles, Star, X } from 'lucide-
 import { MemoCard } from '../../components/MemoCard';
 import { MemoDetailModal } from '../../components/MemoDetailModal';
 import { MemoForm } from '../../components/MemoForm';
-import { sampleMemos } from '../../data/sampleMemos';
 import {
   deletePersistedMemo,
   loadPersistedMemos,
@@ -69,7 +68,7 @@ export function MemoWalls() {
         setStorageWarning(
           'Browser storage is unavailable right now. Changes may not persist after refresh.'
         );
-        setMemos(sampleMemos.map((memo) => ({ ...memo, image_blob: null })));
+        setMemos([]);
       } finally {
         if (!cancelled) {
           setIsLoading(false);

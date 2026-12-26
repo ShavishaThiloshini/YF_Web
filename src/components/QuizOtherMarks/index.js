@@ -1,0 +1,1 @@
+export { QuizOtherMarks } from './QuizOtherMarks';

@@ -1,10 +1,9 @@
-import { sampleMemos } from '../data/sampleMemos';
-
 const DB_NAME = 'yf_memo_walls_db';
 const DB_VERSION = 1;
 const MEMOS_STORE = 'memos';
 const META_STORE = 'meta';
-const SEEDED_KEY = 'initial_samples_seeded';
+const LEGACY_SAMPLE_IDS = ['memo-sample-01', 'memo-sample-02', 'memo-sample-03'];
+const SAMPLES_CLEARED_KEY = 'legacy_samples_removed';
 
 let dbPromise = null;
 
@@ -55,35 +54,29 @@ function sortNewestFirst(records) {
 
 /**
  * Load all saved memos from IndexedDB.
- * Seeds sample memos once on first visit only, so deleting memos persists
- * permanently across refreshes (deleted samples will never reappear).
+ * Removes any previously seeded sample cards once without touching user-created memos.
  */
 export async function loadPersistedMemos() {
   const db = await openDatabase();
 
   const metaTx = db.transaction(META_STORE, 'readonly');
-  const seededRecord = await requestToPromise(metaTx.objectStore(META_STORE).get(SEEDED_KEY));
+  const clearedRecord = await requestToPromise(
+    metaTx.objectStore(META_STORE).get(SAMPLES_CLEARED_KEY)
+  );
 
-  if (!seededRecord) {
-    const seedTx = db.transaction([MEMOS_STORE, META_STORE], 'readwrite');
-    const memoStore = seedTx.objectStore(MEMOS_STORE);
-    const metaStore = seedTx.objectStore(META_STORE);
+  if (!clearedRecord) {
+    const cleanTx = db.transaction([MEMOS_STORE, META_STORE], 'readwrite');
+    const memoStore = cleanTx.objectStore(MEMOS_STORE);
+    const metaStore = cleanTx.objectStore(META_STORE);
 
-    for (const memo of sampleMemos) {
-      memoStore.put({
-        memo_id: memo.memo_id,
-        contributor_name: memo.contributor_name,
-        note_text: memo.note_text ?? null,
-        image_blob: null,
-        image_url: memo.image_url ?? null,
-        created_at: memo.created_at,
-      });
+    for (const id of LEGACY_SAMPLE_IDS) {
+      memoStore.delete(id);
     }
-    metaStore.put({ key: SEEDED_KEY, value: true });
+    metaStore.put({ key: SAMPLES_CLEARED_KEY, value: true });
 
     await new Promise((resolve, reject) => {
-      seedTx.oncomplete = () => resolve();
-      seedTx.onerror = () => reject(seedTx.error);
+      cleanTx.oncomplete = () => resolve();
+      cleanTx.onerror = () => reject(cleanTx.error);
     });
   }
 
