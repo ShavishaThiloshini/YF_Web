@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, HelpCircle, Pin, Sparkles } from 'lucide-react';
 import fellowshipLogo from '../../assets/Logo.jpeg';
-import { Countdown } from '../../components/Countdown';
 import { siteConfig } from '../../data/siteConfig';
 
 const featureLinks = [
@@ -19,12 +18,6 @@ const featureLinks = [
   },
 ];
 
-/**
- * Phase 1 Home page baseline.
- * NOTE: Because the repository started empty, this baseline shell holds the required
- * Home elements (logo slot, welcome message, live countdown, navigation to the three
- * feature pages). Replace with the approved Home page UI & official logo asset once supplied.
- */
 export function Home() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-12 px-4 py-12 sm:px-6 sm:py-16">
@@ -49,15 +42,6 @@ export function Home() {
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-royal-blue/80 sm:text-lg">
           {siteConfig.welcome.message}
         </p>
-
-        <div className="mt-8 w-full max-w-2xl">
-          <Countdown targetIso={siteConfig.celebrationDateIso} />
-          {!siteConfig.isDateConfirmed && (
-            <p className="mt-3 text-xs font-medium text-royal-blue/65">
-              Countdown target uses placeholder timezone: {siteConfig.celebrationTimezoneLabel}
-            </p>
-          )}
-        </div>
       </section>
 
       <section

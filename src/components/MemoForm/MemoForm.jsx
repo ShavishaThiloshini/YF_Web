@@ -169,7 +169,9 @@ export function MemoForm({ isOpen, initialMemo = null, onClose, onSubmit }) {
       contributor_name: result.trimmedName,
       note_text: result.trimmedNote || null,
       image_url: finalImageUrl,
+      imageFile: imageFile ?? null,
       isNewImageUrl: hasNewImage,
+      keepExistingImage: Boolean(existingImageUrl),
     });
 
     // Reset fields without revoking the transferred object URL

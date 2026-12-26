@@ -1,17 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Pin, Plus, Sparkles, Star, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Pin, Plus, Sparkles, Star, X } from 'lucide-react';
 import { MemoCard } from '../../components/MemoCard';
 import { MemoDetailModal } from '../../components/MemoDetailModal';
 import { MemoForm } from '../../components/MemoForm';
 import { sampleMemos } from '../../data/sampleMemos';
+import {
+  deletePersistedMemo,
+  loadPersistedMemos,
+  savePersistedMemo,
+} from '../../utils/memoStorage';
 
 /**
  * Memo Walls (`/memo-walls`) — physical blue-white pinboard experience.
- * Supports adding, viewing, editing, and deleting memos.
- * Prototype state is client-side only; refreshing resets to sample memos.
+ * Persists memos (including uploaded image blobs) in browser IndexedDB so
+ * entries stay across refreshes and restarts until explicitly deleted.
  */
 export function MemoWalls() {
-  const [memos, setMemos] = useState(() => sampleMemos);
+  const [memos, setMemos] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [storageWarning, setStorageWarning] = useState('');
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingMemo, setEditingMemo] = useState(null);
   const [selectedMemo, setSelectedMemo] = useState(null);
@@ -20,6 +27,12 @@ export function MemoWalls() {
   const formAnchorRef = useRef(null);
   const createdObjectUrlsRef = useRef([]);
   const feedbackTimerRef = useRef(null);
+
+  const trackObjectUrl = (url) => {
+    if (url && url.startsWith('blob:') && !createdObjectUrlsRef.current.includes(url)) {
+      createdObjectUrlsRef.current.push(url);
+    }
+  };
 
   const revokeTrackedObjectUrl = (url) => {
     if (!url) return;
@@ -30,10 +43,44 @@ export function MemoWalls() {
     }
   };
 
-  // Release all memo image object URLs and timers when leaving the page
+  // Load persisted memos from IndexedDB on mount
   useEffect(() => {
+    let cancelled = false;
     const objectUrls = createdObjectUrlsRef.current;
+
+    async function hydrate() {
+      try {
+        const records = await loadPersistedMemos();
+        if (cancelled) return;
+
+        const hydrated = records.map((record) => {
+          if (record.image_blob instanceof Blob) {
+            const objectUrl = URL.createObjectURL(record.image_blob);
+            trackObjectUrl(objectUrl);
+            return { ...record, image_url: objectUrl };
+          }
+          return { ...record, image_blob: null };
+        });
+
+        setMemos(hydrated);
+      } catch (err) {
+        if (cancelled) return;
+        console.warn('Could not load saved memos from IndexedDB:', err);
+        setStorageWarning(
+          'Browser storage is unavailable right now. Changes may not persist after refresh.'
+        );
+        setMemos(sampleMemos.map((memo) => ({ ...memo, image_blob: null })));
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    hydrate();
+
     return () => {
+      cancelled = true;
       if (feedbackTimerRef.current) {
         window.clearTimeout(feedbackTimerRef.current);
       }
@@ -76,32 +123,57 @@ export function MemoWalls() {
     }, 60);
   };
 
-  const handleSaveMemo = ({ memo_id, contributor_name, note_text, image_url, isNewImageUrl }) => {
+  const handleSaveMemo = async ({
+    memo_id,
+    contributor_name,
+    note_text,
+    image_url,
+    imageFile,
+    isNewImageUrl,
+    keepExistingImage,
+  }) => {
     if (isNewImageUrl && image_url) {
-      createdObjectUrlsRef.current.push(image_url);
+      trackObjectUrl(image_url);
     }
 
     if (memo_id) {
       const existing = memos.find((item) => item.memo_id === memo_id);
-      if (existing?.image_url && existing.image_url !== image_url) {
+      const nextBlob = isNewImageUrl
+        ? imageFile
+        : keepExistingImage
+          ? (existing?.image_blob ?? null)
+          : null;
+      const nextImageUrl = isNewImageUrl
+        ? image_url
+        : keepExistingImage
+          ? (existing?.image_url ?? null)
+          : null;
+
+      if (existing?.image_url && existing.image_url !== nextImageUrl) {
         revokeTrackedObjectUrl(existing.image_url);
       }
 
-      setMemos((prev) =>
-        prev.map((item) =>
-          item.memo_id === memo_id
-            ? {
-                ...item,
-                contributor_name,
-                note_text,
-                image_url,
-              }
-            : item
-        )
-      );
+      const updatedMemo = {
+        ...existing,
+        memo_id,
+        contributor_name,
+        note_text,
+        image_blob: nextBlob,
+        image_url: nextImageUrl,
+        created_at: existing?.created_at ?? new Date().toISOString(),
+      };
+
+      setMemos((prev) => prev.map((item) => (item.memo_id === memo_id ? updatedMemo : item)));
       setEditingMemo(null);
       setIsFormOpen(false);
-      showFeedback(`Memo updated! Thanks, ${contributor_name}.`);
+
+      try {
+        await savePersistedMemo(updatedMemo);
+        showFeedback(`Memo updated and saved! Thanks, ${contributor_name}.`);
+      } catch (err) {
+        console.warn('Could not persist updated memo:', err);
+        setStorageWarning('Updated on screen, but browser storage could not save this change.');
+      }
       return;
     }
 
@@ -109,16 +181,24 @@ export function MemoWalls() {
       memo_id: `memo-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       contributor_name,
       note_text,
-      image_url,
+      image_blob: isNewImageUrl ? imageFile : null,
+      image_url: isNewImageUrl ? image_url : null,
       created_at: new Date().toISOString(),
     };
 
     setMemos((prev) => [newMemo, ...prev]);
     setIsFormOpen(false);
-    showFeedback(`Pinned to the wall! Thanks for sharing, ${contributor_name}.`);
+
+    try {
+      await savePersistedMemo(newMemo);
+      showFeedback(`Pinned and saved! Thanks for sharing, ${contributor_name}.`);
+    } catch (err) {
+      console.warn('Could not persist new memo:', err);
+      setStorageWarning('Pinned on screen, but browser storage could not save this memo.');
+    }
   };
 
-  const handleDeleteMemo = (memoToDelete) => {
+  const handleDeleteMemo = async (memoToDelete) => {
     revokeTrackedObjectUrl(memoToDelete.image_url);
     setMemos((prev) => prev.filter((item) => item.memo_id !== memoToDelete.memo_id));
     setSelectedMemo(null);
@@ -128,7 +208,13 @@ export function MemoWalls() {
       setIsFormOpen(false);
     }
 
-    showFeedback(`Memo from ${memoToDelete.contributor_name} was removed.`);
+    try {
+      await deletePersistedMemo(memoToDelete.memo_id);
+      showFeedback(`Memo from ${memoToDelete.contributor_name} was deleted.`);
+    } catch (err) {
+      console.warn('Could not delete memo from IndexedDB:', err);
+      setStorageWarning('Removed on screen, but browser storage could not complete the deletion.');
+    }
   };
 
   return (
@@ -180,6 +266,27 @@ export function MemoWalls() {
         onSubmit={handleSaveMemo}
       />
 
+      {/* Storage Warning */}
+      {storageWarning && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-[#F2C6CE] bg-[#FFF2F4] px-4 py-3 text-sm font-semibold text-[#9E1F36]"
+        >
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span>{storageWarning}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setStorageWarning('')}
+            aria-label="Dismiss warning"
+            className="rounded-full p-1 hover:bg-[#FFE2E7]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
       {/* Success Feedback */}
       {feedback && (
         <div
@@ -225,7 +332,9 @@ export function MemoWalls() {
           <p className="inline-flex items-center gap-2 rounded-full bg-white/85 px-3.5 py-1 text-xs font-bold text-royal-blue shadow-xs">
             <Pin className="h-3.5 w-3.5 text-royal-blue-bright" aria-hidden="true" />
             <span>
-              {memos.length} {memos.length === 1 ? 'memo' : 'memos'} pinned
+              {isLoading
+                ? 'Loading memos...'
+                : `${memos.length} ${memos.length === 1 ? 'memo' : 'memos'} pinned`}
             </span>
           </p>
           <p className="text-xs font-semibold text-royal-blue/65">
@@ -233,7 +342,11 @@ export function MemoWalls() {
           </p>
         </div>
 
-        {memos.length === 0 ? (
+        {isLoading ? (
+          <div className="rounded-2xl bg-white/70 px-6 py-16 text-center text-sm font-semibold text-royal-blue/70">
+            Loading saved memos...
+          </div>
+        ) : memos.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-royal-blue/20 bg-white/70 px-6 py-16 text-center">
             <Pin className="h-10 w-10 text-royal-blue/40" aria-hidden="true" />
             <h2 className="mt-4 font-display text-xl font-bold text-royal-blue">
@@ -258,8 +371,8 @@ export function MemoWalls() {
       </section>
 
       <p className="text-center text-xs font-medium text-royal-blue/60">
-        Prototype note: memos are stored in this browser session and reset when the page is
-        refreshed.
+        Memos and photos are saved in this browser and stay until you delete them. Sharing memos
+        across different devices and visitors requires connecting a backend database.
       </p>
 
       {/* Expanded Memo Detail Modal (view / edit / delete) */}

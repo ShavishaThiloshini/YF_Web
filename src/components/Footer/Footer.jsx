@@ -1,13 +1,6 @@
-import { Link } from 'react-router-dom';
 import { Sparkles, Star } from 'lucide-react';
 import fellowshipLogo from '../../assets/Logo.jpeg';
 import { siteConfig } from '../../data/siteConfig';
-
-const footerLinks = [
-  { to: '/', label: 'Home' },
-  { to: '/memo-walls', label: 'Memo Walls' },
-  { to: '/quiz', label: 'Q&A Quiz' },
-];
 
 export function Footer() {
   return (
@@ -30,18 +23,6 @@ export function Footer() {
         <p className="max-w-xl text-sm leading-relaxed text-icy-blue">
           {siteConfig.footer.message}
         </p>
-
-        <nav aria-label="Footer navigation" className="flex flex-wrap items-center justify-center gap-2">
-          {footerLinks.map(({ to, label }) => (
-            <Link
-              key={to}
-              to={to}
-              className="rounded-full px-3 py-1.5 text-xs font-bold text-soft-blue transition-colors hover:bg-white/10 hover:text-white"
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
 
         <p className="text-xs font-semibold text-silver-blue">
           {siteConfig.footer.festiveNote} · {siteConfig.siteTitle}

@@ -9,10 +9,6 @@ export const siteConfig = {
   organizationName: "St. Andrew's Church — Batticaloa",
   fellowshipName: 'Youth Fellowship',
   siteTitle: 'Year-End Celebration',
-  // Placeholder target date/time (Batticaloa, Sri Lanka — UTC+05:30). Confirm before release.
-  celebrationDateIso: '2026-12-31T23:59:59+05:30',
-  celebrationTimezoneLabel: 'IST (Asia/Colombo, UTC+05:30) — Placeholder',
-  isDateConfirmed: false,
   welcome: {
     eyebrow: 'Year-End Celebration',
     title: 'Welcome, Youth Fellowship!',
