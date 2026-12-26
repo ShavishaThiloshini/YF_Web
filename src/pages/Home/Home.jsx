@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, HelpCircle, Pin, Sparkles } from 'lucide-react';
+import fellowshipLogo from '../../assets/Logo.jpeg';
 import { Countdown } from '../../components/Countdown';
 import { siteConfig } from '../../data/siteConfig';
 
@@ -28,12 +29,12 @@ export function Home() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-12 px-4 py-12 sm:px-6 sm:py-16">
       <section className="flex max-w-3xl flex-col items-center text-center">
-        {/* Official logo slot — replace with unchanged supplied fellowship logo */}
-        <div
-          className="mb-6 flex h-24 w-24 items-center justify-center rounded-full border-2 border-dashed border-silver-blue bg-white text-center text-xs font-bold uppercase tracking-wide text-royal-blue shadow-sm sm:h-28 sm:w-28"
-          aria-label="Official St. Andrew's Church Batticaloa Youth Fellowship logo placeholder"
-        >
-          Official Logo Slot
+        <div className="mb-6 h-32 w-32 overflow-hidden rounded-full bg-royal-blue shadow-lg ring-4 ring-white sm:h-40 sm:w-40">
+          <img
+            src={fellowshipLogo}
+            alt="St. Andrew's Church — Batticaloa Youth Fellowship official logo"
+            className="h-full w-full object-cover"
+          />
         </div>
 
         <span className="inline-flex items-center gap-2 rounded-full bg-soft-blue px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-royal-blue">

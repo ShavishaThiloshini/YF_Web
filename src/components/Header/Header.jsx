@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { HelpCircle, Home, Menu, Pin, X } from 'lucide-react';
+import fellowshipLogo from '../../assets/Logo.jpeg';
 import { siteConfig } from '../../data/siteConfig';
 
 const navItems = [
@@ -55,12 +56,12 @@ export function Header() {
           end
           className="flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-offset-4"
         >
-          {/* Official logo slot — replace with supplied fellowship logo unchanged */}
-          <div
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-silver-blue bg-icy-blue text-[10px] font-bold uppercase tracking-tight text-royal-blue"
-            aria-label="Official fellowship logo placeholder"
-          >
-            Logo
+          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full bg-royal-blue shadow-sm ring-2 ring-soft-blue">
+            <img
+              src={fellowshipLogo}
+              alt="St. Andrew's Church — Batticaloa Youth Fellowship official logo"
+              className="h-full w-full object-cover"
+            />
           </div>
           <div className="min-w-0 leading-tight">
             <p className="truncate font-display text-sm font-semibold text-royal-blue sm:text-base">

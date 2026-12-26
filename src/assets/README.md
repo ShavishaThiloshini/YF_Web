@@ -2,8 +2,8 @@
 
 Place approved static assets here (do not commit unapproved placeholder branding as final):
 
-1. **Official Fellowship Logo** (required, preserve artwork, proportions, and original colours)
-   - St. Andrew's Church — Batticaloa Youth Fellowship logo
+1. **Official Fellowship Logo** (added — preserve artwork, proportions, and original colours)
+   - `Logo.jpeg` (copied unchanged from `images/Logo.jpeg`; also copied to `public/logo.jpeg` for the favicon)
 2. **Sample Memo Images** (optional, approved images only)
 3. **Music Tracks** (optional, MP3/OGG files; playback must never autoplay)
 
